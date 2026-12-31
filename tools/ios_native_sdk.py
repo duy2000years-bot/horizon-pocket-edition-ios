@@ -967,7 +967,9 @@ def add(index: Path, out: Path, wanted: list[str]) -> None:
     plans = []
     for mod_id, version in sorted(asked):
         try:
-            files = members(fetch(find(index, mod_id, version)))
+            # A package of this fork's own, uploaded to local-mods/, is taken before the catalog's.
+            local = ROOT / "local-mods" / f"{mod_id}-{version}.hmod"
+            files = members(local.read_bytes() if local.is_file() else fetch(find(index, mod_id, version)))
             p = plan(files)
             if (p["id"], p["version"]) != (mod_id, version):
                 raise Refused(f"{mod_id} {version}: the package says it is {p['id']} {p['version']}")
